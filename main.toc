@@ -1,0 +1,18 @@
+\contentsline {section}{\numberline {1}Scope and structure}{3}{section.1}%
+\contentsline {section}{\numberline {2}Industry situation}{3}{section.2}%
+\contentsline {section}{\numberline {3}McDonald's: business model and position}{4}{section.3}%
+\contentsline {section}{\numberline {4}Pro forma model (Assignment 3)}{5}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Method and key assumptions}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Results}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Revisions after Dr.\ Qiu's feedback}{6}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Equity valuation: two-stage FCFF DCF (Assignment 4, Part 1)}{7}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Model}{7}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Discount rate}{7}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Results}{7}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Sensitivity analysis}{9}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Equity valuation: relative valuation (Assignment 4, Part 2)}{9}{section.6}%
+\contentsline {section}{\numberline {7}Conclusion}{10}{section.7}%
+\contentsline {section}{\numberline {8}Extensions beyond the assignment}{10}{section.8}%
+\contentsline {section}{\numberline {9}Limitations}{12}{section.9}%
+\contentsline {section}{\numberline {A}Reproducibility}{13}{appendix.A}%
+\contentsline {section}{\numberline {B}Audit notes}{13}{appendix.B}%

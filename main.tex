@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,float,caption,hyperref,xcolor,enumitem,setspace}
+\input{tables/macros.tex}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setstretch{1.08}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\usd}{\mathrm{USD}}
+\title{\textbf{McDonald's Corporation (NYSE: MCD)}\\[2pt]\large Five-Year Pro Forma Financial Statements and Equity Valuation\\[2pt]\normalsize Group Assignments 3 and 4 --- Financial Statement Analysis, Fall 2026}
+\author{Emine Bensadoun \and Chaisson Ezrilov \and Ivan Perkins \and Justin Maas}
+\date{Market data as of November 2026}
+\begin{document}\maketitle
+\begin{abstract}\noindent
+We forecast McDonald's financial statements for 2026--2030 with an integrated three-statement model and value the equity with a two-stage free-cash-flow-to-the-firm (FCFF) model, an exit-multiple variant and a forward P/E cross-check. The base-case blended target price at 31 December 2026 is \textbf{\$\targetblend}, \textbf{\vsprice} relative to the \$276.52 market price; the stock is \emph{fairly valued} (Hold). The result is driven almost entirely by the discount rate: a reverse DCF shows that the market price is consistent with a WACC of \reversewacc{} (a beta of about \reversebetaadj) against our \wacc{} (beta 0.62). A Monte Carlo experiment, a tornado analysis and bear/base/bull scenarios confirm that the valuation is a call on the discount rate and on whether U.S.\ traffic recovers, not on near-term earnings. All numbers are reproduced by the accompanying Python code and match the Excel model to the cent.
+\end{abstract}
+\tableofcontents\newpage
+
+\section{Scope and structure}
+This document consolidates the two linked group assignments. \textbf{Assignment 3} builds five-year pro forma statements following the professor's eleven-step method (revenue by segment, cost ratios, working capital, PP\&E, debt, equity, cash flow, balancing item). \textbf{Assignment 4} values the equity using (i) a two-stage FCFF DCF with a sensitivity analysis, (ii) relative valuation, and (iii) a blended conclusion. After Dr.\ Qiu's feedback on Assignment 3 (five years of history, other non-cash items, debt issuance) the model was revised; Section~\ref{sec:feedback} documents the changes. Sections~\ref{sec:ext} adds analyses beyond the assignment (reverse DCF, tornado, scenarios, Monte Carlo) and Appendix~\ref{app:repro} explains how to reproduce everything.
+
+\section{Industry situation}
+\textbf{A slow, value-driven market.} U.S.\ restaurant and foodservice sales are expected to reach about \$1.55 trillion in 2026 (+4.8\% nominal, roughly +1\% after inflation) \cite{nra}; most growth is price, not volume. Over half of operators reported falling traffic in 2025 and industry forecasters expect traffic growth below 1\% in 2026. Low- and middle-income consumers cut visits because of housing, food and childcare costs, and about three quarters of limited-service customers rank value first.
+
+\textbf{Competitive response.} Chains compete on bundles (McDonald's \$5 and \$8 Extra Value Meals, Wendy's 4-for-\$4, a Burger King value-led turnaround). Price points are converging around \$10--12 where quick service meets casual dining, which raises doubts about how long value meals alone can drive traffic. Cost pressure comes from beef and other food inputs, tariffs and wages; because customers resist price increases, cost control matters more than sales growth. Menu mix is shifting towards chicken, sauces, beverages and high-protein items, and GLP-1 drugs push demand towards smaller portions.
+
+\textbf{Why franchisors win.} Franchisors earn rent and royalties on sales, carry little capital and pass much of the cost pressure to franchisees. This explains their higher operating margins and multiples compared with operators such as Chipotle. Figure~\ref{fig:peers} compares McDonald's with its franchised peers.
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{fig08_peers.png}\caption{Peer multiples and operating margins (StockAnalysis, 20 Nov 2026).}\label{fig:peers}\end{figure}
+\begin{table}[H]\centering\small\input{tables/peers.tex}\caption{Franchised peer group. McDonald's trades at 20.5x forward earnings and 16.1x EV/EBITDA with an operating margin of 46\%.}\end{table}
+
+\section{McDonald's: business model and position}
+McDonald's operates about 45,400 restaurants, roughly 95\% franchised, with the stated aim of reaching 98\% franchised by 2028; 2026 plans include about 2,100 net openings and about 175 refranchisings \cite{mcd10k}. Revenue has three parts: franchised revenue (rent and royalties, high margin), company-operated sales (low margin, shrinking share) and other revenue. The 2025 operating margin was 46.1\%, versus 20--32\% for Yum, Restaurant Brands and Domino's.
+
+\textbf{Recent performance.} In Q3 2026 systemwide sales rose 4\% to more than \$38 billion; global comparable sales rose 1.5\% (U.S.\ $-0.2$\%, International Operated Markets +1.4\%, International Developmental Licensed +4.2\%); operating income grew 7\% and diluted EPS rose 10\% to \$3.51; loyalty sales reached \$41 billion over twelve months in 70 markets; the quarterly dividend was raised 4\% to \$1.93 \cite{mcdq3}. U.S.\ traffic is the weak spot: a national low-priced bundle is planned for early 2027.
+
+\textbf{Balance sheet.} McDonald's has a shareholders' deficit (\$$-1.8$ billion in 2025) because buybacks have exceeded retained earnings for years; return on equity is therefore not meaningful and we use margins, coverage and debt/EBITDA instead. Figure~\ref{fig:hist} shows five years of revenue and margin, and Figure~\ref{fig:cap} the capital allocation.
+\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{fig01_revenue_margin.png}\caption{Revenue and EBIT margin. Reported 2021--2025 (dark), pro forma 2026--2030 (light).}\label{fig:hist}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{fig02_capital_allocation.png}\caption{Dividends and buybacks against free cash flow. 2022 and 2024--2025 payouts exceeded free cash flow.}\label{fig:cap}\end{figure}
+
+\section{Pro forma model (Assignment 3)}\label{sec:model}
+\subsection{Method and key assumptions}
+The model follows the eleven steps of the professor's instruction. Revenue is built by segment (franchised +5.5\% fading to +4.3\%, company-operated +1.0\% rising to +2.5\%, other revenue +20\% fading to +7\%), giving total growth of 4.2\% in 2026 and 3.8\% in 2030. Costs are modelled as a percentage of revenue after removing depreciation: restaurant expenses (COGS) 35.8\%$\rightarrow$35.4\% and SG\&A 9.8\%$\rightarrow$9.6\%; total D\&A equals 8.3\% of opening net PP\&E; capex follows 2026 guidance (\$3.7bn) and the 2027 step-up (\$4.1bn). Interest is 4.15\% of opening debt (2026: +4.9\%, inside the 4--6\% guidance); the tax rate is 21.5\% in 2026 (guidance 21--23\%) and 22\% afterwards. Working capital uses days: receivables 33.5, inventory 2.3 and payables 42 days. Equity rolls forward with net income, dividends, buybacks and stock compensation, and \emph{other assets} is the balancing item (Step 11), which remains below \$50 million a year.
+
+\subsection{Results}
+\begin{table}[H]\centering\small\input{tables/proforma.tex}\caption{Pro forma summary (USD millions unless stated).}\label{tab:pf}\end{table}
+Revenue grows about 4\% a year and the EBIT margin stays near 46\%. Free cash flow conversion is 83--85\% of net income, consistent with 2026 guidance (low-to-mid 80\%) and with 84\% in 2025. Total debt/EBITDA falls from 2.7x to 2.4x and interest cover stays above 7.5x (Figure~\ref{fig:lev}). Figure~\ref{fig:cf} bridges 2026 operating cash flow into the change in cash: dividends and buybacks absorb almost all free cash flow, which is why net borrowing is needed to keep cash stable.
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig03_cashflow_bridge_2026.png}\caption{2026E cash flow bridge.}\label{fig:cf}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig11_leverage.png}\caption{Leverage and interest cover.}\label{fig:lev}\end{figure}
+
+\subsection{Revisions after Dr.\ Qiu's feedback}\label{sec:feedback}
+Dr.\ Qiu noted that the model was logically linked, well explained and produced reasonable ratios, with three minor points. We changed: (1) \emph{history}: a five-year tab (2021--2025) replaces three years; (2) \emph{other non-cash operating items}: $-\$300$m flat became $-\$350$m fading to $-\$250$m (2025: $-\$376$m; 2024 contained one-offs); (3) \emph{net debt issued}: \$650m falling to \$500m became \$200m rising to \$600m, because net debt issuance averaged $+\$0.6$bn over 2021--2025 but the last two years were net repayments. The effect on the valuation is negligible ($\$256.54 \rightarrow \$256.63$).
+
+\section{Equity valuation: two-stage FCFF DCF (Assignment 4, Part 1)}
+\subsection{Model}
+Free cash flow to the firm in year $t$ is
+\begin{equation}\text{FCFF}_t=\text{EBIT}_t(1-\tau_t)+\text{D\&A}_t-\text{Capex}_t-\Delta\text{NWC}_t\pm\text{Other non-cash}_t-\text{Other investing}_t .\end{equation}
+Stock-based compensation is \emph{not} added back (it is a real cost) and other investing (acquisitions, investments) is deducted, which makes the cash flow conservative. Stage 1 is the explicit forecast 2026E--2030E; stage 2 is a Gordon-growth perpetuity from 2031 with growth $g$:
+\begin{equation}TV_{2030}=\frac{\text{FCFF}_{2031}}{\text{WACC}-g},\qquad \text{FCFF}_{2031}=\text{NOPAT}_{2031}\Bigl(1-\frac{g}{\text{RONIC}}\Bigr).\end{equation}
+The reinvestment rate $g/\text{RONIC}$ ties capital spending to growth: simply repeating 2030 capex would overstate reinvestment because it supports 3.8\% growth, not 2.25\%. We use $g=2.25\%$ (the guidance range is 2--2.5\%) and RONIC $=15\%$, below the forecast ROIC of about 20\%, so excess returns fade. Enterprise value is $\sum_t \text{FCFF}_t/(1+\text{WACC})^t+TV/(1+\text{WACC})^5$ at 31 December 2025; equity value is EV minus debt (\$39,973m) plus cash (\$774m), divided by 705.8 million shares. The target price at 31 December 2026 is $V_0(1+k_e)-\text{DPS}_{2026}$.
+\subsection{Discount rate}
+The risk-free rate (4\%) and market risk premium (5.5\%) are given. The raw five-year beta of McDonald's is 0.43 (Yahoo: 0.42), which would imply a cost of equity of only 6.4\%; we use the Blume-adjusted beta $\tfrac23(0.43)+\tfrac13=0.62$ because raw betas are noisy and mean-revert towards one (peers: 0.53--0.97). The cost of equity is therefore $k_e=4\%+0.62\times5.5\%=$ \ke. The pre-tax cost of debt is 5\% (4\% plus about 100 basis points for a BBB+ issuer), 3.9\% after tax; weights are market equity (\$195.2bn) and book debt (\$40.0bn), giving WACC $=$ \wacc.
+\subsection{Results}
+\begin{table}[H]\centering\small\input{tables/fcff.tex}\caption{FCFF forecast (USD millions). FCFF dips in 2026 against 2025 because 2025 included a \$623m working-capital inflow.}\label{tab:fcff}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig04_fcff.png}\caption{FCFF and present values.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig05_ev_bridge.png}\caption{From free cash flow to equity value per share.}\end{figure}
+The two-stage model gives $V_0=$ \$\vzerodcf{} per share and a target price of \$\targetdcf{} at end-2026. Terminal value is \tvshare{} of enterprise value, typical for a mature company; the implied terminal EV/EBITDA is \impliedtvmultiple x, well below today's 16x, which is why the DCF is the most conservative method.
+\subsection{Sensitivity analysis}
+\begin{table}[H]\centering\small\input{tables/sens_wacc_g.tex}\caption{DCF value per share $V_0$ (USD): WACC against terminal growth. Excel What-If Data Table.}\end{table}
+\begin{table}[H]\centering\small\input{tables/sens_wacc_margin.tex}\caption{$V_0$ (USD): WACC against EBIT margin change relative to the pro forma.}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.98\textwidth]{fig06_sensitivity.png}\caption{Sensitivity heat maps.}\end{figure}
+A 0.5-point change in WACC moves value by \$23--45 per share, more than a 0.25-point change in terminal growth (\$7--10) or a one-point change in operating margin (\$6--7).
+
+\section{Equity valuation: relative valuation (Assignment 4, Part 2)}
+We use the two methods in the guidance. \textbf{Method A:} a forward P/E of 20.0x (peer mean 19.9x, median 17.6x, McDonald's own 20.5x) applied to 2027E diluted EPS of \$13.08 gives a price of \$\targetpe{} at end-2026 (\$\vzerope today). \textbf{Method B:} replacing the Gordon terminal value by 16.0x EBITDA (McDonald's 16.1x, peer mean 16.6x) gives $V_0=$ \$\vzeroexit{} and a target of \$\targetexit; this multiple implies perpetual growth of \exitimpliedg, above our 2.25\%, so Method B is the optimistic bound.
+\section{Conclusion}
+We weight the DCF 50\% and each relative method 25\%, i.e.\ 50/50 between DCF and relative valuation:
+\[\$\targetblend=0.5\times\$\targetdcf+0.25\times\$\targetpe+0.25\times\$\targetexit .\]
+The blended value today is \$\vzeroblend{} and the target price at end-2026 is \$\targetblend, \vsprice{} versus the market. With a $\pm10\%$ band for ``fairly valued'', \textbf{McDonald's is fairly valued to slightly overvalued: Hold}. The analyst consensus of about \$299 is higher because analysts use adjusted earnings and lower discount rates.
+\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{fig07_football_field.png}\caption{Football field of target prices (31 December 2026).}\end{figure}
+
+\section{Extensions beyond the assignment}\label{sec:ext}
+\textbf{Reverse DCF.} Solving for the WACC that makes the DCF target equal the market price gives \reversewacc{}, which corresponds to a beta of about \reversebetaadj{} --- between the raw beta (0.43) and our Blume-adjusted beta (0.62), so the market price is not unreasonable; alternatively, at our WACC the market price requires perpetual growth of \reversegimplied.
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig12_reverse_dcf.png}\caption{Reverse DCF.}\end{figure}
+\textbf{Tornado.} One-at-a-time changes show that the beta (0.80 versus 0.43) and the WACC dominate; RONIC, terminal growth, margin and the cost of debt each move the target by only \$13--22.
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig09_tornado.png}\caption{Tornado on the DCF target price.}\end{figure}
+\textbf{Scenarios.} Bear (beta 0.80, margin $-2$ points, $g=2.0\%$, RONIC 12\%), Base and Bull (beta 0.43, margin $+1.5$ points, $g=2.5\%$, RONIC 20\%):
+\begin{table}[H]\centering\small\input{tables/scenarios.tex}\caption{Scenario analysis (target prices at 31 December 2026, USD).}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.8\textwidth]{fig13_scenarios.png}\caption{Scenario targets against the market price.}\end{figure}
+\textbf{Monte Carlo.} We draw 20,000 combinations of beta (triangular 0.43/0.62/0.97), terminal growth (uniform 2.0--2.5\%), margin (normal, $\sigma=1$ point) and RONIC (uniform 12--20\%). The DCF target has a median of \$\mcmedian{} and a 90\% range of \$\mcpfive--\$\mcpninetyfive; only \mcprobaboveprice{} of draws exceed the market price. The distributions are judgemental, so the exercise shows the \emph{relative} importance of the drivers rather than a probability of being right.
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{fig10_monte_carlo.png}\caption{Monte Carlo distribution of the DCF target price.}\end{figure}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Discount rate.} Beta ranges from 0.43 (raw) to 0.97 (Domino's); one reasonable choice moves value by 25--30\%.
+\item \textbf{Forecast.} 2027--2030 are our assumptions. 2026E EPS (\$12.46, GAAP) is below consensus (\$12.94, adjusted) and below the nine-month run-rate.
+\item \textbf{Data.} Market data are public web figures from November 2026 and the price used is the 6 November close ($\$276.52$; the 18 November close was about \$274); the peer set has only three companies.
+\item \textbf{Method.} Terminal value is 82\% of value; the valuation date is the FY2025 balance sheet and the target price rolls it forward by the cost of equity less dividends.
+\end{itemize}
+\appendix
+\section{Reproducibility}\label{app:repro}
+The repository contains the Excel models, the Word reports, a Python package that re-implements the pro forma and the valuation (\texttt{python/mcd}), regression tests that compare the Python results with the Excel values, and the script \texttt{run\_all.py} that regenerates all figures and LaTeX tables. The Python replica reproduces every forecast line of the Excel model (revenue, EBIT, net income, EPS, cash, debt, equity, cash from operations, total assets) with zero difference, and the valuation to the cent.
+\section{Audit notes}
+(i) The five-year debt series in the Excel history tab comes from a data provider and is stated before fair-value adjustments; carrying amounts in the 10-K differ by \$16--92m (e.g.\ 2022: 35,903.5 versus 35,995). The valuation uses the model's balance sheet and is unaffected. (ii) The Data Table axes use a fixed centre WACC (6.8133\%); they do not follow the input if it changes. (iii) FCFF does not add back stock-based compensation and deducts acquisitions; both are conservative choices and are disclosed. (iv) The 2026 forecast is below the nine-month run-rate (diluted EPS \$9.61 for nine months).
+\begin{thebibliography}{9}
+\bibitem{mcd10k} McDonald's Corporation, \emph{Form 10-K for fiscal year 2025} and \emph{Form 10-K for fiscal year 2023} (SEC EDGAR).
+\bibitem{mcdq3} McDonald's Corporation, \emph{Third quarter 2026 results} (4 November 2026) and Form 10-Q for the quarter ended 30 September 2026.
+\bibitem{nra} National Restaurant Association, \emph{2026 State of the Restaurant Industry} outlook, as reported by Restaurant Dive; Circana traffic forecast.
+\bibitem{sa} StockAnalysis.com and Yahoo Finance: prices, betas, multiples and analyst consensus, November 2026.
+\bibitem{course} Course materials: Guidance for Group Assignments 3 and 4, \emph{Equity Valuation, continues} (Dr.\ Qiu) and the professor's sample models.
+\end{thebibliography}
+\end{document}

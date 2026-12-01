@@ -1,0 +1,4 @@
+scenario,beta_used,wacc,margin_adj,g,ronic,dcf_v0,dcf_target,blended_target,vs_price,verdict
+Bear,0.8,0.0763,-0.02,0.02,0.12,157.2628,162.9244,216.0323,-0.2187,OVERVALUED - Sell
+Base,0.62,0.0681,0.0,0.0225,0.15,222.9664,231.9397,256.6265,-0.0719,FAIRLY VALUED - Hold
+Bull,0.43,0.0595,0.015,0.025,0.2,333.6455,347.3335,319.9167,0.1569,UNDERVALUED - Buy
